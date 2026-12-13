@@ -13,7 +13,7 @@ Ask the user these three questions before running anything — the answers deter
 
 1. Does the output need to be **editable** in Word, or just **look like the PDF**?
 2. Do cross-references to figures/tables/equations/bibliography need to work inside Word?
-3. Should it match an existing Word template / house style (e.g. 气象与环境学报)?
+3. **Target journal template:** Ask the user to provide the target journal's official Word template (`.docx`/`.dotx`) or formatting guide before styling. **Do not hardcode new journal presets into `make_reference_doc.py`.** If no official template is available, generate a temporary project-local reference doc from the generic example preset and state plainly in your handoff that formatting has **not** been verified against the target journal.
 
 | Path | When | Command |
 |---|---|---|
@@ -34,17 +34,17 @@ LaTeX and Word have different reference systems, and ctex adds Chinese-academic 
 
 So the pipeline:
 
-1. **ctex-aware preprocess** — strip ctex layout commands; split the first `\begin{center}...\end{center}` (title/author/affiliation) into separate paragraphs so pandoc emits distinct `<w:p>`s; split the `{\zihao{6} ... \\ ... }` author-footnote block; convert `\hfill` into an ideographic-space gap; resolve `\cite` and `\ref{sec:…}` statically; rewrite `\begin{thebibliography}` to `enumerate`; convert `\eqref{eq:…}` to a `ZZEQREF_…_ZZ` marker for the equation postprocess; record ordered equation labels in a sidecar JSON.
+1. **ctex-aware preprocess** — strip ctex layout commands; split text-only `\begin{center}...\end{center}` blocks that use `\\` line breaks (both Chinese and English title/author/affiliation blocks) into separate paragraphs so pandoc emits distinct `<w:p>`s; split the `{\zihao{6} ... \\ ... }` author-footnote block; convert `\hfill` into an ideographic-space gap; resolve `\cite` and `\ref{sec:…}` statically; rewrite `\begin{thebibliography}` to `enumerate` under `参考文献` (Chinese/ctex) or `References` (English); convert `\eqref{eq:…}` to a `ZZEQREF_…_ZZ` marker for the equation postprocess; record ordered equation labels in a sidecar JSON.
 2. **Pandoc** with a `--reference-doc` for styling. The reference doc must define every style name pandoc actually emits — not just `Normal`/`Heading N`. See §4.
-3. **SEQ postprocess** — walk `word/document.xml`, find paragraphs with `ImageCaption` / `TableCaption` styles, inject `SEQ Figure` / `SEQ Table` field runs. Makes Word's Insert → Cross-reference dialog list figures and tables.
-4. **Styles + equation postprocess** — (a) reassign `pStyle` on the leading paragraphs so the title/author/affiliation/abstract/keywords/classification/author-footnote land on the correct Word styles; (b) number every display-math paragraph with a `SEQ Equation` field behind a right-aligned tab, bookmark the number as `eq:<label>`, and replace every `ZZEQREF_…_ZZ` in the body with a Word `REF` field pointing to that bookmark.
+3. **SEQ postprocess** — walk `word/document.xml`, find paragraphs with `ImageCaption` / `TableCaption` styles, inject `SEQ Figure` / `SEQ Table` field runs (auto-prepending `图N` / `表N` when absent). Makes Word's Insert → Cross-reference dialog list figures and tables.
+4. **Styles, three-line tables + equation postprocess** — (a) reassign `pStyle` on the leading paragraphs so the title/author/affiliation/abstract/keywords/classification/author-footnote land on the correct Word styles; (b) apply academic three-line table borders (1.5 pt top/bottom, 0.75 pt header bottom, strict OOXML child order; disable with `--no-three-line-tables`) since pandoc's default Table style is borderless; (c) number every display-math paragraph with a `SEQ Equation` field behind a right-aligned tab, bookmark the number as `eq:<label>`, and replace every `ZZEQREF_…_ZZ` in the body with a Word `REF` field pointing to that bookmark.
 
 If any stage is skipped, something breaks. See `references/failure-modes.md` for specific symptoms.
 
 ## 3. Running the editable pipeline
 
 ```bash
-python scripts/latex_to_docx.py <input.tex> <output.docx> [--reference-doc <ref.docx>]
+python scripts/latex_to_docx.py <input.tex> <output.docx> [--reference-doc <ref.docx>] [--bib-heading <heading>] [--no-three-line-tables]
 ```
 
 The script does all four stages in one call. It requires `pandoc` on PATH and Python 3.9+ with `python-docx` (only needed for `make_reference_doc.py`).  If `--reference-doc` is omitted, pandoc's default styling is used — readable, but won't match a journal template.
@@ -80,7 +80,7 @@ All paragraph styles clear `asciiTheme` / `eastAsiaTheme` attributes so pandoc's
 
 See `_patch_theme_and_defaults` in `make_reference_doc.py` and failure-modes §10b for the full story.
 
-To target a different journal, edit the `QIHUANBAO` dict in `make_reference_doc.py` (or add a new preset dict and register it under `PRESETS`). Font sizes live in the `SZ` table at the top of the file.
+To target a different journal, ask the user for its official template or formatting rules and build a **project-local** `reference.docx` (do not hardcode journal-specific presets into this skill). Font sizes live in the `SZ` table at the top of `make_reference_doc.py` as a reference.
 
 ### If Word has the output file open
 
@@ -97,7 +97,8 @@ Don't just "open it in Word and it looks OK." Check each object class:
 - **Bibliography** — open Insert → Cross-reference → Reference type: *Numbered item*. Bibliography entries should appear. If empty, the `\begin{thebibliography}` → `enumerate` rewrite didn't happen.
 - **Fonts** — click into a Chinese body paragraph; Word's font picker should show 宋体 (it may be labelled "宋体 (Body Asian)" if the theme slot is being used — that's fine and expected).  If it shows `Cambria` or `MS Mincho`, the theme + docDefaults patch didn't land — see failure-modes §10b.
 - **Paragraph spacing** — body paragraphs should feel evenly spaced.  If you notice one tight / one loose alternating every other paragraph, it's almost certainly the `BodyText` vs `FirstParagraph` `w:after` mismatch — see failure-modes §5c.
-- **Styling** — compare heading font/size, body indent, and caption placement against the target template.
+- **Tables** — confirm three-line borders (1.5 pt top/bottom rules, 0.75 pt header rule, no vertical rules) render cleanly in Word without file-repair prompts. Programmatic XML inspection checks structure only; if Word was not opened to visually check pagination and column widths, say so explicitly.
+- **Styling** — compare heading font/size, body indent, and caption placement against the target template (or state clearly if no official template was provided).
 
 ## 5. When something breaks
 
@@ -107,7 +108,7 @@ See `references/failure-modes.md` — symptom → root cause → fix table for t
 
 The things that vary by project:
 
-1. **Reference doc preset.** `make_reference_doc.py`'s `QIHUANBAO` dict is one preset; add new presets to target other journals. Most changes boil down to font sizes and family; rarely do you need to add a new *style* because the set covered above matches what pandoc emits.
+1. **Reference doc.** Build a project-local `reference.docx` matched to the user-supplied journal template rather than hardcoding new journal presets into `make_reference_doc.py`. Most changes boil down to font sizes and family; rarely do you need to add a new *style* because the set covered above matches what pandoc emits.
 2. **Caption style names.** Pandoc uses `ImageCaption` / `TableCaption` by default. If the reference doc renames them, the SEQ postprocess won't find captions — grep `word/document.xml` for the actual style name and update the constants at the top of `postprocess_docx_seq_fields.py`.
 3. **Figure/table caption prefix.** The SEQ postprocess expects Chinese `图N` / `表N` prefixes on caption text. For English manuscripts, change the regex in `postprocess_docx_seq_fields.py` from `[图表]` to `(Figure|Table)` and update the leading character passed to `seq_field_xml`.
 4. **Title-block patterns.** `postprocess_docx_styles.py::STYLE_PATTERNS` is a regex list matched against the first ~25 paragraphs. Add your template's classification-code / funding / correspondence patterns there.

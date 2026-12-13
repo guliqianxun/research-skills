@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "research-skills: First-Principles Agent Skills for Rigorous ML and Scientific Research"
+message: "If you use these agent skills or evaluation protocols in your research workflow, please cite this repository."
+type: software
+authors:
+  - family-names: Liu
+    given-names: Zhiheng
+    alias: guliqianxun
+repository-code: "https://github.com/guliqianxun/research-skills"
+url: "https://github.com/guliqianxun/research-skills"
+license: MIT
+version: "2.0.0"
+date-released: "2026-12-13"
+abstract: >-
+  A modular suite of tool-agnostic Agent Skills for machine learning and
+  scientific research, built around the iteration-taste meta-protocol,
+  AST-verified anti-Goodhart algorithm auditing (algo-taste), domain-fundamentals
+  pre-flight and bilingual manuscript craft (research-taste), reproducible
+  multi-database literature reviews (literature-review), reviewer-response
+  revision audits (paper-revision-cycle), editable Chinese LaTeX-to-Word
+  conversion (latex-to-word), ML theory proofs (math-proof), mathematical
+  exposition (math-exposition), and PyTorch model engineering (torch-model-design).
+keywords:
+  - agent-skills
+  - ai-for-science
+  - research-methodology
+  - claude-code
+  - anti-goodhart
+  - literature-review
+  - scientific-writing
+  - pytorch
+  - latex-to-word

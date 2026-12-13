@@ -116,19 +116,30 @@ Prefill, being compute-bound, benefits less from weight quantization.
 ### torchao (PyTorch Architecture Optimization)
 
 `torchao` is PyTorch's official quantization library, replacing the older `torch.quantization`.
+`torch.ao.quantization` is scheduled for deletion; the [migration notes](https://docs.pytorch.org/docs/stable/quantization.html)
+map each old flow (eager, FX, pt2e) to its torchao equivalent.
 
 ```python
-import torchao
+from torchao.quantization import (
+    quantize_,
+    Int8WeightOnlyConfig,
+    Int4WeightOnlyConfig,
+    Int8DynamicActivationInt8WeightConfig,
+)
 
 # INT8 weight-only quantization (simplest, safe)
-torchao.quantize_(model, torchao.quantization.int8_weight_only())
+quantize_(model, Int8WeightOnlyConfig())
 
-# INT4 weight-only (more aggressive, needs calibration data)
-torchao.quantize_(model, torchao.quantization.int4_weight_only(group_size=128))
+# INT4 weight-only (more aggressive — re-check quality on your eval set)
+quantize_(model, Int4WeightOnlyConfig(group_size=128))
 
 # INT8 dynamic quantization (weights + activations)
-torchao.quantize_(model, torchao.quantization.int8_dynamic_activation_int8_weight())
+quantize_(model, Int8DynamicActivationInt8WeightConfig())
 ```
+
+Configs are `*Config` classes. The older function-style names (`int8_weight_only()`,
+`int4_weight_only()`, `int8_dynamic_activation_int8_weight()`) no longer exist in current
+torchao (checked against 0.18).
 
 **Rule: start with INT8 weight-only. It's a single line of code, requires no calibration
 data, and gives ~50% memory reduction with negligible quality loss. Only go to INT4
@@ -232,7 +243,7 @@ Continuous batching:
   Request B (long):   ████████████
 ```
 
-This is the standard serving pattern for LLM inference in production (vLLM, TGI, TensorRT-LLM).
+This is the standard serving pattern for LLM inference in production (vLLM, SGLang, TensorRT-LLM).
 
 ### Key Concepts
 
@@ -250,14 +261,14 @@ run. New requests can join mid-generation; completed requests free their resourc
 
 | Situation | Recommendation |
 |-----------|---------------|
-| Standard LLM serving | Use vLLM or TGI — don't reimplement |
+| Standard LLM serving | Use vLLM or SGLang — don't reimplement (TGI is in maintenance mode) |
 | Custom architecture (non-standard attention) | May need custom serving code |
 | Research / prototyping | HuggingFace `generate()` is fine |
 | Latency-critical production | Evaluate TensorRT-LLM or custom CUDA |
 
 **Rule: continuous batching is a serving infrastructure concern, not a model design concern.
 Design your model with standard attention patterns so that existing serving frameworks
-(vLLM, TGI) can handle it. Non-standard attention that breaks these frameworks
+(vLLM, SGLang) can handle it. Non-standard attention that breaks these frameworks
 creates an operational burden that outweighs most accuracy gains.**
 
 ---
@@ -266,7 +277,7 @@ creates an operational burden that outweighs most accuracy gains.**
 
 `torch.export` is PyTorch's path from research model to production artifact.
 It replaces the older `torch.jit.trace` / `torch.jit.script` (TorchScript), which is
-in maintenance mode and should not be used for new projects.
+deprecated (the docs have pointed to `torch.export` since 2.9) and should not be used for new projects.
 
 ### What torch.export Does
 
@@ -314,12 +325,16 @@ exported = torch.export.export(
 )
 ```
 
+If you do not want to hand-write ranges, `Dim.AUTO` lets the exporter infer whether a dimension
+is dynamic, and `Dim.DYNAMIC` additionally fails if it gets specialized to a constant. See the
+[torch.export guide](https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export.html).
+
 ### When to Use torch.export
 
 | Situation | Use torch.export? |
 |-----------|-------------------|
 | Deploying to mobile / edge | Yes — only path that supports ExecuTorch |
-| TensorRT / ONNX conversion | Yes — cleaner graph than tracing |
+| TensorRT / ONNX conversion | Yes — `torch.onnx.export` now defaults to `dynamo=True`, which exports through `torch.export` ([docs](https://docs.pytorch.org/docs/stable/onnx.html)) |
 | Python serving (vLLM, TGI) | No — these frameworks work with eager models directly |
 | Research prototyping | No — unnecessary overhead during iteration |
 

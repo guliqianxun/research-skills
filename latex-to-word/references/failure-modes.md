@@ -101,7 +101,19 @@ When a LaTeX→Word export looks broken, don't ask "why is the export broken." A
 
 - **Symptom:** Tables that are present in the tex source don't show up in the docx at all.
 - **Cause:** The ctex preprocess converted tabular row separators (`\\`) to paragraph breaks, so pandoc no longer saw valid tabular syntax.
-- **Fix:** Don't run a blanket `\\\\` → paragraph-break substitution outside the first `\begin{center}` title block and the `{\zihao{6} … }` footnote block. Both of those are handled by targeted regex in `preprocess_ctex()`; everything else must preserve `\\` so tables and multi-line math environments still parse.
+- **Fix:** Don't run a blanket `\\\\` → paragraph-break substitution outside text-only `\begin{center}` title blocks and the `{\zihao{6} … }` footnote block. Both of those are handled by targeted regex in `preprocess_ctex()`; everything else must preserve `\\` so tables and multi-line math environments still parse.
+
+### 13. Tables render completely borderless in Word
+
+- **Symptom:** LaTeX `booktabs` tables appear as unruled text grids with no top, header, or bottom rules in Word.
+- **Cause:** Pandoc's default `"Table"` style has no borders, and pandoc does not translate `\toprule` / `\midrule` / `\bottomrule` into OOXML cell/table borders.
+- **Fix:** `postprocess_docx_styles.py` now injects academic three-line borders (`w:tblBorders` 1.5 pt top/bottom + header-row `w:tcBorders` 0.75 pt bottom) by default, inserting each border element in strict OOXML schema order (before `w:shd` / `w:tblLayout` / `w:tcMar`) so Word never reports the file as corrupted. Pass `--no-three-line-tables` to opt out.
+
+### 14. Second (English) title block collapses into one line, or Chinese bibliography says "References"
+
+- **Symptom:** The English title/author/affiliation block in a Chinese journal paper renders glued on one line, or the reference list heading says `References` instead of `参考文献`.
+- **Cause:** Earlier versions split only the first `\begin{center}` (`count=1`) and hardcoded `\section*{References}`.
+- **Fix:** `latex_to_docx.py` now splits all text-only `\begin{center}` blocks containing `\\` line breaks (skipping figure/table/math centers) and auto-selects `参考文献` for Chinese/`ctex` documents (override with `--bib-heading`).
 
 ## Known limitations (not fixed)
 

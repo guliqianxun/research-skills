@@ -88,7 +88,7 @@ torchrun --nproc_per_node=4 --nnodes=2 --node_rank=0 \
 
 ## 3. FSDP2: Sharded Data Parallel
 
-FSDP2 (PyTorch 2.4+) shards parameters, gradients, and optimizer state across GPUs. Each GPU stores only $1/N$ of the model.
+FSDP2 (public API since PyTorch 2.6) shards parameters, gradients, and optimizer state across GPUs. Each GPU stores only $1/N$ of the model.
 
 ### Core API
 
@@ -116,6 +116,10 @@ for batch in dataloader:
     optimizer.zero_grad()
 ```
 
+When all-gather latency is the bottleneck, choose what gets prefetched: `fully_shard` turns each
+module into an `FSDPModule` with `set_modules_to_forward_prefetch([...])` and
+`set_modules_to_backward_prefetch([...])`. See the [`fully_shard` docs](https://docs.pytorch.org/docs/stable/distributed.fsdp.fully_shard.html).
+
 ### How FSDP2 Differs from FSDP1
 
 | Aspect | FSDP1 | FSDP2 |
@@ -124,7 +128,7 @@ for batch in dataloader:
 | Foundation | Custom flat-parameter implementation | Built on DTensor |
 | TP composition | Difficult, requires manual setup | Natural — DTensor handles both |
 | Parameter access | Flat parameter buffer, original params not accessible | Original `nn.Parameter` objects preserved |
-| Mixed precision | Separate `MixedPrecision` policy object | Uses `torch.amp.autocast` directly |
+| Mixed precision | `MixedPrecision` policy on the wrapper | `MixedPrecisionPolicy` passed as `fully_shard(mp_policy=...)` |
 
 **Rule: for new projects, use FSDP2. FSDP1 is in maintenance mode.**
 
@@ -225,6 +229,8 @@ Rule of thumb: use $M \geq 4P$ to keep bubble overhead under 20%.
 
 ### PyTorch API
 
+`torch.distributed.pipelining` is still labelled alpha in the 2.15 docs — expect API changes.
+
 ```python
 from torch.distributed.pipelining import SplitPoint, pipeline, ScheduleGPipe
 
@@ -239,9 +245,20 @@ pipe = pipeline(
     },
 )
 
-# GPipe schedule (simple, good baseline)
-schedule = ScheduleGPipe(pipe, n_microbatches=16)
-schedule.step(micro_batch)
+# Each rank builds the stage it owns from the split pipe
+stage = pipe.build_stage(stage_idx, device=device)
+
+# GPipe schedule (simple, good baseline). It takes a stage, not the pipe.
+schedule = ScheduleGPipe(stage, n_microbatches=16, loss_fn=loss_fn)
+
+# step() takes the WHOLE batch and splits it into microbatches itself
+if rank == 0:
+    schedule.step(batch)
+elif rank == last_rank:
+    losses = []
+    schedule.step(target=target, losses=losses)
+else:
+    schedule.step()
 ```
 
 **Rule: PP is the right choice when you need to scale across machines (where interconnect is slow). Use TP within a machine, PP across machines.**
@@ -339,7 +356,7 @@ optimizer.load_state_dict(state_dict["optimizer"])
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
 | Hang at startup | NCCL can't connect across machines | Check firewall, `MASTER_ADDR`, `MASTER_PORT` |
-| Hang during training | One GPU crashed, others wait for it | Add `NCCL_TIMEOUT` env var, check GPU logs |
+| Hang during training | One GPU crashed, others wait for it | Set `init_process_group(timeout=...)` and `TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC` (with `TORCH_NCCL_ENABLE_MONITORING=1`), check GPU logs |
 | Loss diverges with more GPUs | Effective batch size increased without adjusting lr | Scale lr with $\sqrt{N}$ or use linear scaling with warmup |
 | OOM only on rank 0 | Logging / metrics accumulated on rank 0 | Distribute or offload logging |
 | Slow multi-node training | PCIe or ethernet bottleneck | Profile NCCL with `NCCL_DEBUG=INFO`, check if TP is crossing machines |

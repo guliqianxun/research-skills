@@ -25,7 +25,7 @@ profiling, distributed training, and production inference.
 
 ## How to Use This Skill
 
-Six reference files cover distinct concerns. Read only what the current task needs.
+Seven reference files cover distinct concerns. Read only what the current task needs.
 
 | Reference | When to Read |
 |-----------|-------------|
@@ -35,6 +35,7 @@ Six reference files cover distinct concerns. Read only what the current task nee
 | [references/distributed-training.md](references/distributed-training.md) | Multi-GPU/multi-node: DDP, FSDP2, tensor parallel, pipeline parallel, DeviceMesh, 2D/3D parallelism, context parallel, distributed checkpointing |
 | [references/multimodal-temporal.md](references/multimodal-temporal.md) | Multimodal and temporal models: modality tokenization (text/image/audio/video), cross-attention vs interleaved, modality alignment, temporal patterns, causal masking, streaming inference, memory budgeting |
 | [references/inference-deployment.md](references/inference-deployment.md) | Production inference: KV cache, quantization (INT8/FP8/GPTQ/AWQ via torchao), speculative decoding, continuous batching, torch.export |
+| [references/research-methodology.md](references/research-methodology.md) | Research practice around the model: task decomposition (modular/hierarchical/sequential/ensemble), hypothesis-driven experiment templates, ablation matrices, hyperparameter sensitivity, scaling laws and Chinchilla-optimal training, evaluation protocols and statistical significance, research code organization and reproducibility checklist |
 
 ---
 
@@ -118,8 +119,8 @@ Run top-to-bottom, stop at the first hit:
 | Need more capacity | Tensor parallel | Splits weight matrices across GPUs | distributed-training.md §TP |
 | Very deep model, PP needed | Pipeline parallel | Splits layers across GPUs | distributed-training.md §PP |
 | Slow training throughput | torch.compile | 10-40% speedup typical | profiling-optimization.md §Compile |
-| Slow attention | FlashAttention-3 | 2-4× speedup, O(1) memory | profiling-optimization.md §FlashAttention |
-| H100+ training | FP8 mixed precision | ~2× throughput vs bf16 | profiling-optimization.md §FP8 |
+| Slow attention | FlashAttention (via SDPA) | 2-4× speedup, $O(S)$ memory instead of $O(S^2)$ | profiling-optimization.md §FlashAttention |
+| H100+ training | FP8 mixed precision | up to ~1.5× throughput vs bf16 | profiling-optimization.md §FP8 |
 | Slow inference | INT8/FP8 quantization | 2-4× speedup, 50-75% memory | inference-deployment.md §Quantization |
 | Autoregressive inference | KV cache | Removes $O(L)$ recomputation per step | inference-deployment.md §KVCache |
 | Single request latency | Speculative decoding | 2-3× latency reduction | inference-deployment.md §Speculative |
@@ -137,7 +138,7 @@ Model fits on 1 GPU?
 └─ NO ↓
 
 Model fits with FSDP2 (parameter sharding)?
-├─ YES → FSDP2 alone. Covers most cases up to ~70B params on 8×A100.
+├─ YES → FSDP2 alone. Covers most cases up to ~30B params on 8×A100.
 └─ NO ↓
 
 Need tensor parallel (split individual layers)?
@@ -151,6 +152,32 @@ Training extremely long sequences (> 32K)?
 ```
 
 Read [references/distributed-training.md](references/distributed-training.md) for setup code.
+
+---
+
+## Version Check
+
+API details here were last checked against **PyTorch 2.15 and torchao 0.18 (2026-12-12)**.
+The principles age slowly; the API surface does not. Before writing code against anything
+version-sensitive, open the official page. When it disagrees with this skill, the page wins.
+
+| Topic | Official page |
+|-------|---------------|
+| What changed or was removed in each release | https://github.com/pytorch/pytorch/releases |
+| SDPA: `is_causal`, `attn_mask`, `enable_gqa` | https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html |
+| FlexAttention and variable-length attention | https://docs.pytorch.org/docs/stable/nn.attention.html |
+| AMP (`torch.amp`) | https://docs.pytorch.org/docs/stable/amp.html |
+| `torch.compile` troubleshooting, `TORCH_LOGS` | https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_troubleshooting.html |
+| Profiler | https://docs.pytorch.org/docs/stable/profiler.html |
+| Gradient checkpointing | https://docs.pytorch.org/docs/stable/checkpoint.html |
+| FSDP2 (`fully_shard`) | https://docs.pytorch.org/docs/stable/distributed.fsdp.fully_shard.html |
+| Tensor parallel | https://docs.pytorch.org/docs/stable/distributed.tensor.parallel.html |
+| Pipeline parallel | https://docs.pytorch.org/docs/stable/distributed.pipelining.html |
+| NCCL environment variables | https://docs.pytorch.org/docs/stable/torch_nccl_environment_variables.html |
+| `torch.export` | https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export.html |
+| ONNX export | https://docs.pytorch.org/docs/stable/onnx.html |
+| Quantization: torchao, and migrating off `torch.ao.quantization` | https://docs.pytorch.org/ao/stable/index.html and https://docs.pytorch.org/docs/stable/quantization.html |
+| ExecuTorch (edge deployment) | https://docs.pytorch.org/executorch/stable/index.html |
 
 ---
 

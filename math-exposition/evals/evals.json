@@ -1,0 +1,53 @@
+{
+  "skill_name": "math-exposition",
+  "evals": [
+    {
+      "id": 0,
+      "name": "lagrange-mvt",
+      "prompt": "帮我介绍一下拉格朗日中值定理，要严谨，注重定义、定理证明和逻辑推理。",
+      "expected_output": "A structured Markdown article on the Lagrange Mean Value Theorem: intro with history (Lagrange, ~18th century, relation to Rolle), formal statement in LaTeX with hypotheses/conclusion, intuition (geometric: tangent parallel to secant), common questions, a worked application example with full steps, summary, and real references. Bilingual keywords.",
+      "files": [],
+      "assertions": [
+        {"id": "md_with_latex", "text": "Produces a Markdown document containing LaTeX math (inline $...$ or display $$...$$)."},
+        {"id": "core_sections", "text": "Contains the core scaffold: 引言/Introduction, 定义/Definition, at least one 应用示例/Application Example, and 参考列表/References."},
+        {"id": "bilingual_keywords", "text": "Core keywords are given in BOTH Chinese and English (e.g. a '中文 / English' keyword line)."},
+        {"id": "intro_person_and_date", "text": "The introduction names at least one mathematician and gives a concrete date or century."},
+        {"id": "definition_formal_latex", "text": "The definition states the theorem formally in LaTeX with explicit hypotheses (continuity on [a,b], differentiability on (a,b)) and conclusion (exists ξ with f'(ξ)=(f(b)-f(a))/(b-a)); notation is defined."},
+        {"id": "worked_example_stepwise", "text": "The application example works a concrete problem end-to-end with justified step-by-step reasoning, not just a final answer."},
+        {"id": "math_correct_no_fake_refs", "text": "Mathematical statements are correct and references appear to be real (no obviously fabricated authors/titles/DOIs)."}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "eigenvalues",
+      "prompt": "写一篇关于特征值与特征向量的数学介绍，讲清楚定义、几何直观和一个应用例子。",
+      "expected_output": "A structured Markdown article on eigenvalues & eigenvectors: intro/history, formal definition (A v = λ v, v ≠ 0) in LaTeX, geometric intuition (invariant directions / scaling), common questions (e.g. when diagonalizable, complex eigenvalues), a worked example computing eigenvalues/eigenvectors of a small matrix, summary with applications (PCA, vibration modes, PageRank), and real references. Bilingual keywords.",
+      "files": [],
+      "assertions": [
+        {"id": "md_with_latex", "text": "Produces a Markdown document containing LaTeX math (inline $...$ or display $$...$$)."},
+        {"id": "core_sections", "text": "Contains the core scaffold: 引言/Introduction, 定义/Definition, at least one 应用示例/Application Example, and 参考列表/References."},
+        {"id": "bilingual_keywords", "text": "Core keywords are given in BOTH Chinese and English."},
+        {"id": "intro_person_and_date", "text": "The introduction names at least one mathematician and gives a concrete date or century."},
+        {"id": "definition_formal_latex", "text": "The definition states A v = λ v with v ≠ 0 in LaTeX and defines the notation (matrix/linear map, eigenvalue, eigenvector)."},
+        {"id": "worked_example_stepwise", "text": "The application example computes eigenvalues/eigenvectors of a concrete matrix (e.g. via det(A-λI)=0) with justified step-by-step work."},
+        {"id": "math_correct_no_fake_refs", "text": "Mathematical statements are correct and references appear to be real (no obviously fabricated authors/titles/DOIs)."}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "clt",
+      "prompt": "讲讲中心极限定理，包括它的历史、严格表述和一个实际应用。",
+      "expected_output": "A structured Markdown article on the Central Limit Theorem: intro with history (de Moivre, Laplace, Lyapunov, ~18th-20th century), formal statement in LaTeX (i.i.d., finite mean/variance, convergence in distribution of standardized sum to N(0,1)), intuition, common questions (rate, dependence, heavy tails), a worked application example, summary with applications, and real references. Bilingual keywords.",
+      "files": [],
+      "assertions": [
+        {"id": "md_with_latex", "text": "Produces a Markdown document containing LaTeX math (inline $...$ or display $$...$$)."},
+        {"id": "core_sections", "text": "Contains the core scaffold: 引言/Introduction, 定义/Definition, at least one 应用示例/Application Example, and 参考列表/References."},
+        {"id": "bilingual_keywords", "text": "Core keywords are given in BOTH Chinese and English."},
+        {"id": "intro_person_and_date", "text": "The introduction names at least one mathematician (e.g. de Moivre / Laplace / Lyapunov) and gives a concrete date or century."},
+        {"id": "definition_formal_latex", "text": "The statement is formal in LaTeX with explicit hypotheses (i.i.d., finite mean μ and variance σ²) and the convergence-in-distribution conclusion of the standardized sum to N(0,1)."},
+        {"id": "worked_example_stepwise", "text": "The application example applies the CLT to a concrete scenario end-to-end with justified step-by-step reasoning."},
+        {"id": "math_correct_no_fake_refs", "text": "Mathematical statements are correct and references appear to be real (no obviously fabricated authors/titles/DOIs)."}
+      ]
+    }
+  ]
+}

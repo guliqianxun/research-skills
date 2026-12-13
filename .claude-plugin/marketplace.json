@@ -1,0 +1,42 @@
+{
+  "name": "research-skills",
+  "owner": {
+    "name": "guliqianxun",
+    "url": "https://github.com/guliqianxun"
+  },
+  "metadata": {
+    "description": "First-principles Agent Skills for ML and scientific research: iteration-taste meta-protocol, AST-backed algo-taste auditing, research-taste scientific framing and bilingual manuscript review, reproducible literature reviews, peer-review revision cycles, editable LaTeX-to-Word conversion, ML theory proofs, mathematical exposition, and PyTorch model design.",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "research-skills",
+      "description": "End-to-end research skill suite covering first-principles R&D taste, anti-Goodhart ML auditing, scientific framing and manuscript review, auditable multi-database literature reviews, peer-review revision packages, editable Chinese LaTeX-to-Word export, ML theory proofs, math exposition, and PyTorch systems engineering.",
+      "source": "./",
+      "strict": false,
+      "category": "research",
+      "tags": [
+        "research",
+        "ml",
+        "science",
+        "anti-goodhart",
+        "literature-review",
+        "pytorch",
+        "mathematics",
+        "papers",
+        "latex"
+      ],
+      "skills": [
+        "./iteration-taste",
+        "./algo-taste",
+        "./research-taste",
+        "./literature-review",
+        "./paper-revision-cycle",
+        "./latex-to-word",
+        "./math-proof",
+        "./math-exposition",
+        "./torch-model-design"
+      ]
+    }
+  ]
+}

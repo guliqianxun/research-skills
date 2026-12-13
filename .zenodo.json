@@ -1,0 +1,22 @@
+{
+  "title": "research-skills: First-Principles Agent Skills for Rigorous ML and Scientific Research",
+  "upload_type": "software",
+  "description": "A modular, tool-agnostic suite of Agent Skills for machine learning and scientific research: iteration-taste (6 Universal R&D Laws), algo-taste (AST-backed anti-Goodhart auditing), research-taste (domain pre-flight, bilingual manuscript craft & zero-context review), literature-review (auditable OpenAlex/Crossref/Semantic Scholar funnel), paper-revision-cycle, editable Chinese ctex LaTeX-to-Word conversion, math-proof, math-exposition, and torch-model-design.",
+  "creators": [
+    {
+      "name": "Liu, Zhiheng"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "agent-skills",
+    "ai-for-science",
+    "research-methodology",
+    "anti-goodhart",
+    "literature-review",
+    "scientific-writing",
+    "pytorch",
+    "latex-to-word"
+  ]
+}

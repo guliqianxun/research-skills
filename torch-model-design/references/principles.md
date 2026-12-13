@@ -31,7 +31,7 @@ Each tensor operation attaches a `grad_fn` node that records how to compute grad
 
 ```
 x ──[Linear]──> h ──[ReLU]──> y ──[Loss]──> scalar
-                                             ↑ loss.backward() 从这里往左走
+                                             ↑ loss.backward() walks leftward from here
 ```
 
 **What this means:**
@@ -331,7 +331,7 @@ it shards not just data, but **parameters, gradients, and optimizer state** acro
 - When a layer's parameters are needed, temporarily all-gather them, then release immediately after use
 - Result: $N$ GPUs can train an $N\times$ larger model
 
-**FSDP2 (PyTorch 2.4+) vs FSDP1 key differences:**
+**FSDP2 (PyTorch 2.6+) vs FSDP1 key differences:**
 - FSDP2 is built on DTensor (distributed tensor) — each parameter natively knows its sharding
 - FSDP2 uses `fully_shard(module)` instead of wrapping in a class
 - FSDP2 composes naturally with TP — the foundation for 2D parallelism
@@ -465,7 +465,7 @@ This is far more than text tokens carrying equivalent information,
 with a massive impact on attention's $O(L^2)$ complexity.
 
 **Rule: multimodal models almost certainly need long-sequence optimizations (FlashAttention,
-sliding window attention, sequence parallelism). Plan for this when designing the architecture ���
+sliding window attention, sequence parallelism). Plan for this when designing the architecture —
 don't wait for the first OOM.**
 
 ---

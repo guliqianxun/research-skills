@@ -450,8 +450,9 @@ Correct:    A attends to A only;  B attends to B only
 Wrong:      B.tok1 attends to A.tok3 (information leak across sequences)
 ```
 
-The standard solution is a **block-diagonal causal mask**, or equivalently, using
-`document_id` arrays with FlashAttention's variable-length API.
+The standard solution is a **block-diagonal causal mask**. Build it from a `document_id`
+array (a FlexAttention `mask_mod`), or skip the mask with flash-attn's variable-length
+API, which takes `cu_seqlens` instead.
 
 **Rule: when implementing sequence packing, always verify that cross-sequence attention
 is blocked. Test by checking that two independent sequences produce identical outputs

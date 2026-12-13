@@ -14,9 +14,9 @@ Thanks for your interest in contributing! This project is a collection of AI ski
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-change`
 3. Make your changes
-4. If modifying `ai-research-manager/scripts/`, run the tests:
+4. If modifying Python scripts (e.g. `algo-taste/scripts/` or `latex-to-word/scripts/`), run the tests:
    ```bash
-   python -m pytest ai-research-manager/scripts/test_research_index.py
+   python -m pytest algo-taste/scripts/test_audit_iteration.py
    ```
 5. Commit your changes with a clear message
 6. Open a pull request
@@ -53,7 +53,7 @@ description: >-
 - **Decision frameworks over raw knowledge.** Skills should teach the AI *when* and *how* to apply techniques, not just list facts.
 - **Reference materials should be actionable.** Include code templates, worked examples, and concrete decision rules — not textbook summaries.
 - **Test validation scripts.** If your change touches Python scripts, ensure tests pass.
-- **Preserve backward compatibility.** Changes to metadata schemas or FSM rules in `ai-research-manager` should be documented and consider migration paths.
+- **Keep skills lean and general.** Follow `iteration-taste`: prefer mechanism and first principles over project-specific patch checklists, and never hardcode per-journal presets into shared skills.
 
 ## Code of Conduct
 

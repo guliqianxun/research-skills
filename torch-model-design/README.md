@@ -9,7 +9,7 @@ When you ask the AI to design, profile, or optimize a PyTorch model, this skill 
 - **Engineering principles** — mental models for memory, precision, stability, parallelism, and the roofline model, written for someone with no PyTorch experience
 - **Architecture patterns** — GQA, SwiGLU, RoPE, MoE, sliding window attention with decision tables for when to use each
 - **Profiling workflow** — bottleneck diagnosis (GPU util → memory → MFU → communication), MFU computation, torch.profiler
-- **Distributed training** — FSDP2, tensor parallel, pipeline parallel, 2D/3D parallelism with DeviceMesh, all using PyTorch 2.4+ APIs
+- **Distributed training** — FSDP2, tensor parallel, pipeline parallel, 2D/3D parallelism with DeviceMesh, using current PyTorch APIs (FSDP2 needs 2.6+)
 - **Multimodal and temporal models** — modality tokenization (text/image/audio/video), cross-attention vs interleaved, alignment, streaming inference
 - **Inference optimization** — KV cache, quantization via torchao, speculative decoding, continuous batching, torch.export
 
@@ -23,6 +23,7 @@ When you ask the AI to design, profile, or optimize a PyTorch model, this skill 
 | `references/distributed-training.md` | DDP, FSDP2, tensor parallel, pipeline parallel, DeviceMesh, 2D/3D parallelism, context parallel, distributed checkpointing, common failures |
 | `references/multimodal-temporal.md` | Modality tokenization, cross-attention vs interleaved, projection/alignment, temporal patterns, causal masking, streaming inference, memory budgeting |
 | `references/inference-deployment.md` | KV cache, quantization (INT8/INT4/FP8/GPTQ/AWQ), speculative decoding, continuous batching, torch.export, optimization checklist |
+| `references/research-methodology.md` | Task decomposition, hypothesis-driven experiment templates, ablation matrices, scaling laws and Chinchilla-optimal training, evaluation protocols, research code organization |
 
 ## Example Prompts
 
@@ -35,6 +36,6 @@ When you ask the AI to design, profile, or optimize a PyTorch model, this skill 
 ## Install
 
 ```bash
-# Claude Code
-claude mcp add-skill /path/to/research-skills/torch-model-design
+# Claude Code: a skill is a directory under ~/.claude/skills (or <project>/.claude/skills)
+cp -r torch-model-design ~/.claude/skills/
 ```

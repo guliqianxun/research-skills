@@ -114,7 +114,7 @@ with profile(
     with record_function("backward"):
         output.sum().backward()
 
-print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=20))
+print(prof.key_averages().table(sort_by="device_time_total", row_limit=20))
 prof.export_chrome_trace("trace.json")  # open in chrome://tracing
 ```
 
@@ -169,7 +169,7 @@ convert_to_float8_training(model, config=config)
 # Then train as normal with bf16 autocast — Linear layers internally use fp8
 ```
 
-FP8 roughly doubles throughput vs bf16 on H100. The model still accumulates in bf16/fp32; only the matmuls use fp8.
+FP8 gives up to ~1.5× throughput vs bf16 on H100-class GPUs, and only with `torch.compile` on (torchao's own figures: 1.34–1.43× at 2k-GPU scale). The model still accumulates in bf16/fp32; only the matmuls use fp8.
 
 ---
 
@@ -186,10 +186,19 @@ FlashAttention fuses the entire attention operation (QKV matmul → softmax → 
 ```python
 import torch.nn.functional as F
 
-out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, is_causal=True)
+out = F.scaled_dot_product_attention(q, k, v, is_causal=True)   # causal LM
+
+# With an explicit mask, drop is_causal — passing both raises an error
+out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
 ```
 
 **Rule: never implement attention manually with separate matmul + softmax + matmul. Always use `F.scaled_dot_product_attention`, which picks the fastest available kernel (FlashAttention, memory-efficient attention, or math fallback).**
+
+For masks SDPA cannot express cheaply (sliding window, prefix-causal, packed documents), use
+[`torch.nn.attention.flex_attention`](https://docs.pytorch.org/docs/stable/nn.attention.flex_attention.html) with a `mask_mod`
+instead of materializing a dense $S \times S$ mask. For packed variable-length batches there is
+also `torch.nn.attention.varlen.varlen_attn` ([docs](https://docs.pytorch.org/docs/stable/nn.attention.html)). Both are newer
+APIs; check their current status before depending on them.
 
 ---
 
@@ -206,12 +215,12 @@ compiled_model = torch.compile(model, dynamic=True)        # variable input shap
 ### Debugging Graph Breaks
 
 ```python
+# First choice, no code change: log every graph break with its reason
+#   TORCH_LOGS="graph_breaks" python train.py      (also: recompiles, guards)
+
 import torch._dynamo
 
-# See what's happening
-torch._dynamo.config.verbose = True
-
-# Get a report of all graph breaks
+# Programmatic report of all graph breaks
 explanation = torch._dynamo.explain(model)(sample_input)
 print(explanation)
 ```
@@ -225,7 +234,7 @@ Common graph break causes and fixes:
 | Leaving PyTorch | `x.numpy()` | Stay in tensor operations |
 | Unregistered custom ops | C++ extension | Register with `torch.library` |
 
-**Rule: zero graph breaks is the target. Each break splits the graph and prevents cross-break optimization. Run `torch._dynamo.explain()` on your model before claiming "compile didn't help."**
+**Rule: zero graph breaks is the target. Each break splits the graph and prevents cross-break optimization. Run with `TORCH_LOGS="graph_breaks"` (or `torch._dynamo.explain()`) on your model before claiming "compile didn't help."**
 
 ---
 
@@ -243,7 +252,7 @@ class CheckpointedBlock(nn.Module):
         return checkpoint(self.block, x, use_reentrant=False)
 ```
 
-**`use_reentrant=False` is required for PyTorch 2.x.** The old default (`True`) has known bugs with autograd and will be removed.
+**Always pass `use_reentrant=False` explicitly.** Omitting it currently only warns and falls back to the legacy reentrant path; a future release will raise when the argument is missing.
 
 Trade-off: ~60–70% activation memory reduction at ~20–30% speed cost.
 

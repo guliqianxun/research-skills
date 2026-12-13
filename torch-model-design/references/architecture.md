@@ -69,6 +69,10 @@ class GroupedQueryAttention(nn.Module):
         return self.o_proj(out), (k[:, ::self.n_groups], v[:, ::self.n_groups])
 ```
 
+On PyTorch 2.5+, `F.scaled_dot_product_attention(q, k, v, enable_gqa=True)` broadcasts the
+KV heads itself, so the two `repeat_interleave` lines are not needed. The flag is documented
+as experimental: [SDPA docs](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html).
+
 ### Sliding Window Attention
 
 Each token attends only to the nearest $w$ tokens instead of the full sequence.

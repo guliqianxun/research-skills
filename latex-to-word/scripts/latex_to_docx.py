@@ -97,27 +97,24 @@ def _strip_layout(text: str) -> str:
 
 
 _CENTER_RE = re.compile(r"\\begin\{center\}(.*?)\\end\{center\}", re.DOTALL)
+_CENTER_NON_TEXT_RE = re.compile(
+    r"\\(?:includegraphics|begin\{(?:tabular|table|figure|tikzpicture|equation|align))"
+)
 
 
 def preprocess_ctex(text: str) -> str:
-    """Strip ctex-only layout commands and reformat the title block.
+    """Strip ctex-only layout commands and reformat title/author blocks.
 
-    Splits the first \\begin{center}...\\end{center} block (which in
-    ctexart usually wraps title+authors+affiliation) into separate
-    paragraphs so pandoc emits distinct <w:p> elements for each line —
-    the postprocess can then assign Title / Author / Affiliation
-    styles one paragraph at a time.
+    Splits any text-only \\begin{center}...\\end{center} block that uses
+    ``\\\\`` line breaks (such as Chinese and English title/author/affiliation
+    blocks) into separate paragraphs so pandoc emits distinct <w:p> elements
+    for each line — the postprocess can then assign Title / Author /
+    Affiliation styles cleanly without gluing bilingual title blocks together.
     """
-    def rewrite_center(m, _state={"done": False}):
-        # Only rewrite the first \begin{center} at document start.  The
-        # tail of the paper has an English title block that pandoc
-        # handles the same way, but the first-pass style reassign hits
-        # only the first few paragraphs, so later \begin{center}s are
-        # left alone.
-        if _state["done"]:
-            return m.group(0)
-        _state["done"] = True
+    def rewrite_center(m):
         inner = m.group(1)
+        if _CENTER_NON_TEXT_RE.search(inner) or not BACKSLASH_LINE_BREAK.search(inner):
+            return m.group(0)
         # Split on \\ (with or without [Xpt]) to get each visual line.
         parts = [p.strip() for p in BACKSLASH_LINE_BREAK.split(inner)]
         parts = [p for p in parts if p.strip()]
@@ -133,12 +130,14 @@ def preprocess_ctex(text: str) -> str:
             p = p.strip()
             if p:
                 cleaned.append(p)
+        if not cleaned:
+            return m.group(0)
         # Emit as blank-line-separated paragraphs.  Wrap in blank lines
         # at the top and bottom so pandoc closes the surrounding
         # paragraph cleanly.
         return "\n\n" + "\n\n".join(cleaned) + "\n\n"
 
-    text = _CENTER_RE.sub(rewrite_center, text, count=1)
+    text = _CENTER_RE.sub(rewrite_center, text)
 
     # Author-footnote block: `{\zihao{6} line1 \\ line2 \\ ... }`.
     # Inside this (and only this) group, `\\` denotes a paragraph break
@@ -328,11 +327,18 @@ def replace_citations(text, order):
     return CITE_RE.sub(repl, text)
 
 
-def rewrite_bibliography(text, bib_block, bib_entries, order):
+def _default_bib_heading(text: str) -> str:
+    if re.search(r"\\documentclass(?:\[[^\]]*\])?\{ctex|[\u4e00-\u9fff]", text):
+        return "参考文献"
+    return "References"
+
+
+def rewrite_bibliography(text, bib_block, bib_entries, order, heading: str | None = None):
     if not bib_block or not bib_entries:
         return text
+    title = heading if heading is not None else _default_bib_heading(text)
     ordered = sorted(bib_entries, key=lambda e: order.get(e["key"], 10**9))
-    lines = ["\\section*{References}", "\\begin{enumerate}"]
+    lines = [f"\\section*{{{title}}}", "\\begin{enumerate}"]
     lines.extend(f"\\item {e['text']}" for e in ordered)
     lines.append("\\end{enumerate}")
     return text.replace(bib_block, "\n".join(lines))
@@ -373,7 +379,7 @@ def replace_refs(text, labels):
     return text
 
 
-def preprocess(text):
+def preprocess(text, bib_heading: str | None = None):
     # Strip ctex layout first — otherwise the cite/ref regexes may
     # trip on braces inside font-command groups.
     text = preprocess_ctex(text)
@@ -386,7 +392,7 @@ def preprocess(text):
     out = text
     out = replace_citations(out, order)
     out = replace_refs(out, labels)
-    out = rewrite_bibliography(out, bib_block, bib_entries, order)
+    out = rewrite_bibliography(out, bib_block, bib_entries, order, heading=bib_heading)
     # Strip section labels (already resolved); keep eq:/fig:/tab:.
     # eq: labels stay inside display-math envs so the postprocess can
     # either detect them there, or fall back to document-order matching
@@ -422,11 +428,11 @@ def run_pandoc(tex_path: Path, out_path: Path, reference_doc: Path | None):
     subprocess.run(args, check=True)
 
 
-def postprocess(docx_path: Path, metadata_path: Path):
+def postprocess(docx_path: Path, metadata_path: Path, three_line_tables: bool = True):
     """Run the three docx postprocess steps in order:
       - SEQ Figure / SEQ Table field injection (needed first so later
         steps can assume captions carry SEQ fields).
-      - First-paragraph style reassignment (title/author/abstract/etc.).
+      - First-paragraph style reassignment + three-line table borders.
       - Equation numbering and cross-reference wiring.
     """
     for script_name in (
@@ -436,6 +442,8 @@ def postprocess(docx_path: Path, metadata_path: Path):
     ):
         script = SCRIPT_DIR / script_name
         cmd = [sys.executable, str(script), str(docx_path)]
+        if script_name == "postprocess_docx_styles.py" and not three_line_tables:
+            cmd.append("--no-three-line-tables")
         if script_name == "postprocess_docx_equations.py":
             cmd.append(str(metadata_path))
         subprocess.run(cmd, check=True)
@@ -447,6 +455,10 @@ def main():
     ap.add_argument("output", type=Path, help="Output .docx file")
     ap.add_argument("--reference-doc", type=Path, default=None,
                     help="Pandoc reference.docx for template styling")
+    ap.add_argument("--bib-heading", type=str, default=None,
+                    help="Override bibliography heading (default: 参考文献 for Chinese/ctex, References otherwise)")
+    ap.add_argument("--no-three-line-tables", action="store_true",
+                    help="Skip injecting three-line borders (三线表) on Word tables")
     ap.add_argument("--keep-intermediate", action="store_true",
                     help="Keep the preprocessed .tex + metadata for debugging")
     args = ap.parse_args()
@@ -457,7 +469,7 @@ def main():
     meta = src.with_name(f"_{src.stem}_word_editable.meta.json")
 
     text = src.read_text(encoding="utf-8")
-    processed, metadata = preprocess(text)
+    processed, metadata = preprocess(text, bib_heading=args.bib_heading)
     tmp.write_text(processed, encoding="utf-8")
     meta.write_text(json.dumps(metadata, ensure_ascii=False), encoding="utf-8")
 
@@ -474,7 +486,7 @@ def main():
         else:
             raise
 
-    postprocess(target, meta)
+    postprocess(target, meta, three_line_tables=not args.no_three_line_tables)
 
     if not args.keep_intermediate:
         for f in (tmp, meta):

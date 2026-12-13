@@ -79,7 +79,7 @@ def inject_seq_into_para(para_xml: str, seq_name: str, num: int, lead_char: str)
     return para_xml.replace(original_full_run, replacement, 1)
 
 
-def inject_seq_table_into_para(para_xml: str, num: int) -> str:
+def inject_seq_table_into_para(para_xml: str, num: int, seq_name: str = 'Table', lead_char: str = '表') -> str:
     """
     Table captions in this document do NOT have a leading 表N prefix,
     so we just prepend SEQ Table field runs before any existing content.
@@ -90,7 +90,7 @@ def inject_seq_table_into_para(para_xml: str, num: int) -> str:
         return para_xml
 
     pos = insert_after.end()
-    seq_runs = seq_field_xml('Table', num, '表')
+    seq_runs = seq_field_xml(seq_name, num, lead_char)
     # Also add a separator space run
     sep_run = '<w:r><w:t xml:space="preserve"> </w:t></w:r>'
     return para_xml[:pos] + seq_runs + sep_run + para_xml[pos:]
@@ -118,7 +118,10 @@ def process_document_xml(xml: str) -> str:
         para = m.group(0)
         if _IMAGE_CAPTION_RE.search(para):
             fig_counter += 1
-            return inject_seq_into_para(para, 'Figure', fig_counter, '图')
+            if _FIG_LEAD_RE.match(para_text(para)):
+                return inject_seq_into_para(para, 'Figure', fig_counter, '图')
+            # Figure caption without leading 图N (plain \caption{...}) — prepend SEQ field
+            return inject_seq_table_into_para(para, fig_counter, 'Figure', '图')
         elif _TABLE_CAPTION_RE.search(para):
             tab_counter += 1
             text = para_text(para)
