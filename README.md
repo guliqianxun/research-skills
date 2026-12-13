@@ -2,11 +2,11 @@
 
 **First-principles Agent Skills for rigorous ML and scientific research** — turning coding agents from metric-chasing patch generators into disciplined research collaborators.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25158331.svg)](https://doi.org/10.5281/zenodo.25158331)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Skills: 9](https://img.shields.io/badge/Skills-9-2f6f4e.svg)](#skill-catalog)
 [![Agent Compatible](https://img.shields.io/badge/Works%20With-Claude%20Code%20%7C%20Antigravity%20%7C%20Codex%20%7C%20Cursor-1f4e78.svg)](#quick-start)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](#verify-included-tools)
-[![Cite](https://img.shields.io/badge/Cite-CITATION.cff-c4512d.svg)](#cite-this-repository)
 
 English | [简体中文](./README_zh.md)
 
@@ -117,7 +117,11 @@ python algo-taste/scripts/audit_iteration.py --repo /path/to/your/repo --base ma
 
 ## Cite This Repository
 
-GitHub renders APA and BibTeX automatically via [**`CITATION.cff`**](./CITATION.cff) (*"Cite this repository"* in the right sidebar). You can also copy the BibTeX directly:
+Archived on Zenodo with a permanent DOI:
+- **All versions (Concept DOI):** [`10.5281/zenodo.25158331`](https://doi.org/10.5281/zenodo.25158331)
+- **Version `v2.0.0`:** [`10.5281/zenodo.25158332`](https://doi.org/10.5281/zenodo.25158332)
+
+GitHub also renders APA and BibTeX automatically via [**`CITATION.cff`**](./CITATION.cff) (*"Cite this repository"* in the right sidebar):
 
 ```bibtex
 @software{liu2026researchskills,
@@ -125,8 +129,9 @@ GitHub renders APA and BibTeX automatically via [**`CITATION.cff`**](./CITATION.
   title        = {research-skills: First-Principles Agent Skills for Rigorous ML and Scientific Research},
   year         = {2026},
   version      = {2.0.0},
-  publisher    = {GitHub},
-  url          = {https://github.com/guliqianxun/research-skills}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25158331},
+  url          = {https://doi.org/10.5281/zenodo.25158331}
 }
 ```
 

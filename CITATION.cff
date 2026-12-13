@@ -8,6 +8,14 @@ authors:
     alias: guliqianxun
 repository-code: "https://github.com/guliqianxun/research-skills"
 url: "https://github.com/guliqianxun/research-skills"
+doi: 10.5281/zenodo.25158331
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25158331
+    description: Concept DOI representing all versions (always resolves to latest)
+  - type: doi
+    value: 10.5281/zenodo.25158332
+    description: Archived snapshot for release v2.0.0
 license: MIT
 version: "2.0.0"
 date-released: "2026-12-13"

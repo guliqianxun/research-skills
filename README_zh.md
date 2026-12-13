@@ -2,11 +2,11 @@
 
 **面向机器学习与科研全流程的第一性原理 Agent Skills 套件**——让 AI 编程助手从“追指标打补丁的脚本生成器”，升级为懂立尺、懂证伪、懂学术规范的科研协作者。
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25158331.svg)](https://doi.org/10.5281/zenodo.25158331)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Skills: 9](https://img.shields.io/badge/Skills-9-2f6f4e.svg)](#技能清单)
 [![Agent Compatible](https://img.shields.io/badge/Works%20With-Claude%20Code%20%7C%20Antigravity%20%7C%20Codex%20%7C%20Cursor-1f4e78.svg)](#快速开始)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](#工具自检)
-[![Cite](https://img.shields.io/badge/Cite-CITATION.cff-c4512d.svg)](#如何引用)
 
 [English](./README.md) | 简体中文
 
@@ -103,7 +103,11 @@ python algo-taste/scripts/audit_iteration.py --repo /path/to/your/repo --base ma
 
 ## 如何引用
 
-仓库已内置标准 [**`CITATION.cff`**](./CITATION.cff)，GitHub 右侧边栏会自动显示 **"Cite this repository"** 一键复制 APA / BibTeX；也可直接复制下方 BibTeX：
+本仓库已通过 Zenodo 归档并分配永久 DOI：
+- **全版本通用（Concept DOI，始终指向最新版）**：[`10.5281/zenodo.25158331`](https://doi.org/10.5281/zenodo.25158331)
+- **`v2.0.0` 快照版本 DOI**：[`10.5281/zenodo.25158332`](https://doi.org/10.5281/zenodo.25158332)
+
+GitHub 右侧边栏已根据 [**`CITATION.cff`**](./CITATION.cff) 自动生成 **"Cite this repository"** 一键复制 APA / BibTeX，也可直接复制下方 BibTeX：
 
 ```bibtex
 @software{liu2026researchskills,
@@ -111,8 +115,9 @@ python algo-taste/scripts/audit_iteration.py --repo /path/to/your/repo --base ma
   title        = {research-skills: First-Principles Agent Skills for Rigorous ML and Scientific Research},
   year         = {2026},
   version      = {2.0.0},
-  publisher    = {GitHub},
-  url          = {https://github.com/guliqianxun/research-skills}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25158331},
+  url          = {https://doi.org/10.5281/zenodo.25158331}
 }
 ```
 
