@@ -19,7 +19,7 @@ AI 助手跑实验、写论文很快，但也极易反复掉进同一批科研�
 | 高频 AI 科研翻车模式 | 对应技能 | 核心防线 |
 |---|---|---|
 | 为了“提点”不断加超参、阈值和 Loss 补丁，甚至一边改模型一边改评估脚本 | **[algo-taste](./algo-taste/SKILL.md)** | 零依赖 AST 审计脚本（`audit_iteration.py`），强制分离 `Challenge` 与 `Solution` 并计算补丁税账本 |
-| 没做专业基础前验就开写：基线不对等、忽视物理量纲/因果与有效样本、把修数据 bug 吹成贡献、摘要充满 AI 不确定套话 | **[research-taste](./research-taste/SKILL.md)** | 专业基本技能树前验（量纲、控制变量、因果/$N_{\text{eff}}$）、双语体纪律、中西期刊路由（具体期刊临时配表、不硬编码）与零上下文独立审稿 |
+| 没做专业基础前验就开写：基线不对等、忽视物理量纲/因果与有效样本、把修数据 bug 吹成贡献、摘要充满 AI 不确定套话 | **[research-taste](./research-taste/SKILL.md)** | 4 分支按需路由：专业前验、零上下文平行常识审计（`parallel-commonsense-audit.md`）、两层领域词袋、零依赖 `check_manuscript.py` 机检门禁与中英文期刊路由 |
 | 在架构上限里“修 A 坏 B / 按住葫芦浮起瓢”反复内耗 | **[iteration-taste](./iteration-taste/SKILL.md)** | 6 条普适研发铁律：第一性原理 Tradeoff、跷跷板停损、压缩比排序、验尺先于信尺、原始真值一跳锚定 |
 | 文献综述引文不可溯源、靠记忆拼凑或遗漏关键工作 | **[literature-review](./literature-review/SKILL.md)** | 可复现多源检索漏斗（`litreview.py` 对接 OpenAlex/Crossref/Semantic Scholar）、主张台账（`claims.tsv`）与自动审计 |
 | 跨稿二次舍入导致数字漂移、画图脚本硬编码误差棒、DOI 张冠李戴、标签泄漏带病投稿 | **[paper-revision-cycle](./paper-revision-cycle/SKILL.md)** | 改文字前先做代码—主张逐条核验、全精度数字与引文审核、分审稿人回复信与返修包组装 |
@@ -43,6 +43,8 @@ flowchart TD
 
     RT --> EN["references/en-sci.md<br/>英文 SCI 期刊路由"]
     RT --> ZH["references/zh-journal.md<br/>中文核心 / 业务期刊路由"]
+    RT --> PCA["references/parallel-commonsense-audit.md<br/>零上下文平行常识审计"]
+    RT --> MG["references/manuscript-gate.md<br/>两层领域词袋 + check_manuscript.py"]
 
     AT -.->|模型与系统| TMD["torch-model-design<br/>PyTorch 2.x / FSDP2 / 性能剖析"]
     AT -.->|理论证明| MP["math-proof<br/>ML 理论证明与收敛界"]
@@ -61,7 +63,7 @@ flowchart TD
 |---|---|---|
 | **[iteration-taste](./iteration-taste/SKILL.md)** | 上层研发元协议与域路由器 | 6 条普适铁律、跷跷板停损、30 秒决策交接 |
 | **[algo-taste](./algo-taste/SKILL.md)** | ML 与算法迭代品味（硬底线 vs 人罗盘） | [`audit_iteration.py`](./algo-taste/scripts/audit_iteration.py)（AST 补丁税与标尺隔离）、单元测试、3 份阶段手册 |
-| **[research-taste](./research-taste/SKILL.md)** | 科研立尺前验、论文瘦身与零上下文自审 | [`en-sci.md`](./research-taste/references/en-sci.md)、[`zh-journal.md`](./research-taste/references/zh-journal.md)、30 秒科研品味透视 |
+| **[research-taste](./research-taste/SKILL.md)** | 科研前验、平行常识审计与论文确定性门禁 | [`check_manuscript.py`](./research-taste/scripts/check_manuscript.py)（两层 YAML 词袋、1-hop JSON 对数、Word 浮动体序）、[`test_check_manuscript.py`](./research-taste/scripts/test_check_manuscript.py)、[`parallel-commonsense-audit.md`](./research-taste/references/parallel-commonsense-audit.md)、[`manuscript-gate.md`](./research-taste/references/manuscript-gate.md)、[`meteorology.yaml`](./research-taste/lexicons/meteorology.yaml)、[`en-sci.md`](./research-taste/references/en-sci.md)、[`zh-journal.md`](./research-taste/references/zh-journal.md) |
 | **[literature-review](./literature-review/SKILL.md)** | 可复现、可审计的多源文献综述管线 | [`litreview.py`](./literature-review/scripts/litreview.py)（OpenAlex/Crossref/S2）、严格写作协议与证据审计 |
 | **[paper-revision-cycle](./paper-revision-cycle/SKILL.md)** | 期刊外审返修全流程 | 代码—主张核验表、分审稿人回复信、投稿交付包检查 |
 | **[latex-to-word](./latex-to-word/SKILL.md)** | 中文 `ctex` LaTeX → 可编辑 Word 管线 | [`latex_to_docx.py`](./latex-to-word/scripts/latex_to_docx.py)、SEQ/REF 后处理、OOXML 三线表、故障手册 |
@@ -95,8 +97,14 @@ git clone https://github.com/guliqianxun/research-skills.git
 # 运行 algo-taste AST 审计器单元测试（零第三方依赖）
 python -m pytest algo-taste/scripts/test_audit_iteration.py
 
+# 运行 research-taste 确定性论文门禁单元测试（零第三方依赖）
+python research-taste/scripts/test_check_manuscript.py -v
+
 # 审计你自己的 ML 仓库相对 main 的补丁税与标尺污染情况
 python algo-taste/scripts/audit_iteration.py --repo /path/to/your/repo --base main
+
+# 对论文主稿跑两层学科词袋 + 占位符 + Word 浮动体先后序机检
+python research-taste/scripts/check_manuscript.py --manuscript path/to/main.tex --domain meteorology --check-float-order
 ```
 
 ---

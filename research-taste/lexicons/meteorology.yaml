@@ -1,0 +1,124 @@
+# Layer 1 Public Discipline Lexicon: Meteorology, Remote Sensing & Forecast Verification
+# Keep this file strictly public and cross-paper generic:
+# NEVER store private station names, company affiliations, or paper-specific retracted metrics here.
+# Project-specific rules belong in <paper-repo>/manuscript/lexicon.project.yaml (`extends: meteorology`).
+
+domain: meteorology
+
+banned:
+  # --- Chinese meteorology & verification terminology ---
+  - id: zh-roc-clinical-mistranslation
+    pattern: "受试者工作特征"
+    preferred: "相对作用特征（ROC，对应 WMO Relative Operating Characteristic）"
+    scope: all
+    lang: zh
+    note: "避免临床医学直译，采用大气科学/WMO 概率预报检验通行译名"
+
+  - id: zh-liquid-water-shorthand
+    pattern: "液水"
+    preferred: "液态水"
+    scope: all
+    lang: zh
+    note: "正文与绘图坐标轴/图例统一使用全称“液态水”（不含简称“液水”）"
+
+  - id: zh-init-time-jargon
+    pattern: "发报时刻"
+    preferred: "起报时刻"
+    scope: all
+    lang: zh
+    note: "预报业务通行术语为“起报时刻”"
+
+  - id: zh-replay-jargon
+    pattern: "预警回放"
+    preferred: "准业务预警回算"
+    scope: all
+    lang: zh
+    note: "避免工程演示腔“回放”，采用气象检验术语“回算”"
+
+  - id: zh-tipping-bucket-jargon
+    pattern: "首次翻斗时间"
+    preferred: "雨量计首次记录有效降水时间"
+    scope: all
+    lang: zh
+    note: "用物理/观测语义替代传感器机械部件黑话"
+
+  - id: zh-positive-rate-ml-jargon
+    pattern: "正样本率"
+    preferred: "降水样本占比（或目标天气事件样本占比）"
+    scope: all
+    lang: zh
+    note: "将通用二分类 ML 术语翻译为气象物理口径"
+
+  - id: zh-negative-gain-ml-jargon
+    pattern: "产生负增益"
+    preferred: "导致预报技巧下降"
+    scope: all
+    lang: zh
+    note: "避免工程/推荐系统词汇，使用气象预报技巧表述"
+
+  - id: zh-reverse-pre-window
+    pattern: "开始前\\s*[0-9]+(?:\\.[0-9]+)?\\s*[～~—–-]\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:h|min|小时|分钟)"
+    preferred: "开始前 X h 至前 Y h（明确时间推进方向，避免大数在前引起歧义）"
+    scope: all
+    lang: zh
+    note: "如“降水开始前 3 h 至前 1 h”而非“降水开始前 3～1 h”"
+
+  # --- Chinese anti-translationese & AI filler ---
+  - id: zh-robustness-loanword
+    pattern: "鲁棒性|鲁棒"
+    preferred: "稳健性 / 稳健"
+    scope: all
+    lang: zh
+    note: "中文核心期刊优先使用“稳健”而非音译“鲁棒”"
+
+  - id: zh-ai-worth-noting
+    pattern: "值得注意的是|需要指出的是|需要说明的是|无论原因为何|并非单纯"
+    preferred: "直接陈述事实或因果机制，删除填充短语"
+    scope: all
+    lang: zh
+    note: "高频 AI 腔与空洞过渡词"
+
+  - id: zh-abstract-meta-hedging
+    pattern: "成因尚不能确定|作用尚不确定|机理尚无法确定|尚不能排除"
+    preferred: "将不确定性与替代解释移入讨论/局限性，摘要仅直陈经检验的结论"
+    scope: abstract
+    lang: zh
+    note: "双语体纪律：不在摘要与结论中使用元不确定措辞"
+
+  # --- English meteorology precision ---
+  - id: en-humid-haze
+    pattern: "\\bhumid\\s+haze\\b"
+    preferred: "mist (when RH >= 95% and visibility is 1-10 km) or humid non-fog air"
+    scope: all
+    lang: en
+    note: "High-RH visibility reduction (1-10 km) is mist (轻雾), not haze (霾)"
+
+  - id: en-sub-mm-drizzle-ambiguity
+    pattern: "\\bsub-0\\.1-mm\\s+drizzle\\b"
+    preferred: "precipitation below the 0.1-mm gauge resolution"
+    scope: all
+    lang: en
+    note: "Avoid phrasing that reads like droplet diameter instead of rain-gauge resolution"
+
+  - id: en-humidity-immunity-overclaim
+    pattern: "\\bhigh-humidity\\s+immunity\\b"
+    preferred: "strong discrimination under high humidity"
+    scope: all
+    lang: en
+    note: "Avoid absolute 'immunity' claims for optical/remote-sensing retrievals"
+
+  # --- English abstract meta-hedging ---
+  - id: en-abstract-meta-hedging
+    pattern: "\\b(remains\\s+uncertain|cause\\s+cannot\\s+be\\s+determined|cannot\\s+be\\s+ruled\\s+out)\\b"
+    preferred: "Move confounders and uncertainty caveats to Discussion/Limitations"
+    scope: abstract
+    lang: en
+    note: "Two-Register discipline: declarative, verified findings in Abstract"
+
+  # --- Engineering & changelog leakage (EN & ZH) ---
+  - id: both-engineering-phase-leak
+    pattern: "\\bPhase\\s*0\\b|\\bP0\\s*(?:门禁|检查|实验)|单元测试(?:通过|全绿)|冲刺\\s*Q1"
+    preferred: "Strip internal project management and CI jargon from manuscripts"
+    scope: all
+    lang: both
+    note: "Manuscript is a standalone scientific argument, not a dev changelog"

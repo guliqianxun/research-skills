@@ -19,7 +19,7 @@ AI coding agents are remarkably fast at running experiments and drafting papers 
 | Recurring AI Research Failure | Skill | Mechanism |
 |---|---|---|
 | Stacking magic knobs, thresholds, and loss-soup to game a proxy metric | **[algo-taste](./algo-taste/SKILL.md)** | Zero-dependency AST diff auditor (`audit_iteration.py`) enforcing Yardstick Isolation (`Challenge` vs. `Solution`) and Patch-Tax accounting |
-| Building on broken baselines, ignoring physical dimensions/causality, or writing "engineering-log" papers with AI-flavored abstracts | **[research-taste](./research-taste/SKILL.md)** | Domain Skill-Tree Pre-Flight (SI dimensions, controlled comparisons, causality/$N_{\text{eff}}$), Two-Register discipline, EN/ZH publication routing, and zero-context adversarial review |
+| Building on broken baselines, ignoring physical dimensions/causality, or writing "engineering-log" papers with AI-flavored abstracts | **[research-taste](./research-taste/SKILL.md)** | 4-branch router: Domain Skill-Tree Pre-Flight, zero-context parallel common-sense audit (`parallel-commonsense-audit.md`), two-layer YAML domain lexicons, zero-dependency `check_manuscript.py` gate, and EN/ZH drafting routes |
 | Iterating blindly inside a bottleneck ceiling ("fix A, break B") | **[iteration-taste](./iteration-taste/SKILL.md)** | 6 Universal R&D Laws: first-principles tradeoffs, Seesaw Stop-Loss, Compression Ratio ranking, Ruler Sanity, and 1-Hop Source Hygiene |
 | Unverified or hallucinated literature surveys with untraceable citations | **[literature-review](./literature-review/SKILL.md)** | Auditable multi-database funnel (`litreview.py` over OpenAlex/Crossref/Semantic Scholar) with evidence ledgers (`claims.tsv`) and automated audit checks |
 | Drifted/double-rounded manuscript numbers, broken DOIs, or label leakage surviving review | **[paper-revision-cycle](./paper-revision-cycle/SKILL.md)** | Claim-to-code audit before prose edits, full-precision number & plotting-script checks, per-reviewer response letters, and submission bundles |
@@ -43,6 +43,8 @@ flowchart TD
 
     RT --> EN["references/en-sci.md<br/>English SCI Route"]
     RT --> ZH["references/zh-journal.md<br/>Chinese Core / Operational Route"]
+    RT --> PCA["references/parallel-commonsense-audit.md<br/>Zero-Context Domain-101 Reality Audit"]
+    RT --> MG["references/manuscript-gate.md<br/>Two-Layer Lexicons + check_manuscript.py"]
 
     AT -.->|Models & Systems| TMD["torch-model-design<br/>PyTorch 2.x / FSDP2 / Profiling"]
     AT -.->|Theory & Bounds| MP["math-proof<br/>ML Theory Proofs"]
@@ -61,7 +63,7 @@ flowchart TD
 |---|---|---|
 | **[iteration-taste](./iteration-taste/SKILL.md)** | Upper-layer R&D meta-protocol & domain router | 6 Universal Laws, Seesaw Stop-Loss, 30-Second Decision Handoff |
 | **[algo-taste](./algo-taste/SKILL.md)** | ML & algorithm iteration hygiene (Floor vs. Compass) | [`audit_iteration.py`](./algo-taste/scripts/audit_iteration.py) (AST Patch-Tax & Yardstick Isolation), [`test_audit_iteration.py`](./algo-taste/scripts/test_audit_iteration.py), 3 phase sheets |
-| **[research-taste](./research-taste/SKILL.md)** | Scientific framing, domain pre-flight & manuscript review | [`en-sci.md`](./research-taste/references/en-sci.md), [`zh-journal.md`](./research-taste/references/zh-journal.md), 30-Second Research Taste Lens |
+| **[research-taste](./research-taste/SKILL.md)** | Scientific framing, parallel common-sense audit & manuscript gate | [`check_manuscript.py`](./research-taste/scripts/check_manuscript.py) (2-layer YAML lexicons, 1-hop JSON claims, Word float order), [`test_check_manuscript.py`](./research-taste/scripts/test_check_manuscript.py), [`parallel-commonsense-audit.md`](./research-taste/references/parallel-commonsense-audit.md), [`manuscript-gate.md`](./research-taste/references/manuscript-gate.md), [`meteorology.yaml`](./research-taste/lexicons/meteorology.yaml), [`en-sci.md`](./research-taste/references/en-sci.md), [`zh-journal.md`](./research-taste/references/zh-journal.md) |
 | **[literature-review](./literature-review/SKILL.md)** | Reproducible, auditable multi-database literature reviews | [`litreview.py`](./literature-review/scripts/litreview.py) (OpenAlex/Crossref/S2), strict writing protocol & claim-ledger audit |
 | **[paper-revision-cycle](./paper-revision-cycle/SKILL.md)** | End-to-end journal peer-review revision workflow | Claim-to-code audit, response letter structure, submission bundle checklist |
 | **[latex-to-word](./latex-to-word/SKILL.md)** | Chinese `ctex` LaTeX → editable Word (`.docx`) pipeline | [`latex_to_docx.py`](./latex-to-word/scripts/latex_to_docx.py), SEQ/REF postprocessors, OOXML three-line tables, [`failure-modes.md`](./latex-to-word/references/failure-modes.md) |
@@ -99,8 +101,14 @@ Run the built-in tests and AST auditor directly (requires Python 3.10+, zero ext
 # Run algo-taste AST auditor tests
 python -m pytest algo-taste/scripts/test_audit_iteration.py
 
+# Run research-taste deterministic manuscript gate tests (zero third-party dependencies)
+python research-taste/scripts/test_check_manuscript.py -v
+
 # Audit your own ML repository against main for Patch-Tax & Yardstick Contamination
 python algo-taste/scripts/audit_iteration.py --repo /path/to/your/repo --base main
+
+# Run two-layer lexicon + float-order + placeholder check on a manuscript
+python research-taste/scripts/check_manuscript.py --manuscript path/to/main.tex --domain meteorology --check-float-order
 ```
 
 ---
